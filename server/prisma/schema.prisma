@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int          @id @default(autoincrement())
+  email     String       @unique
+  password  String
+  phone     String?      @unique
+  role      String       @default("STUDENT") // STUDENT or ADMIN
+  name      String?
+  courses   Enrollment[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Course {
+  id          String       @id // e.g., 'CS-101'
+  name        String
+  faculty     String
+  dept        String
+  duration    String
+  category    String
+  credits     Int
+  maxEnroll   Int
+  totalHours  Int          @default(40)
+  status      String       @default("Active")
+  description String?
+  modules     CourseModule[]
+  students    Enrollment[]
+  price       Int          @default(100) // Default ₹1 (100 paise)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model CourseModule {
+  id          String       @id // e.g., 'CS-101-M1'
+  courseId    String
+  title       String
+  lectures    Int
+  videoLinks  VideoLink[]
+  quizzes     Quiz[]
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model Quiz {
+  id          Int          @id @default(autoincrement())
+  moduleId    String
+  title       String       // e.g. "Arrays Assessment"
+  questions   Question[]
+  module      CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+}
+
+model Question {
+  id          Int          @id @default(autoincrement())
+  quizId      Int
+  text        String
+  options     String       // JSON stringified array of options
+  answer      String
+  quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+}
+
+model VideoLink {
+  id          Int          @id @default(autoincrement())
+  moduleId    String
+  url         String
+  module      CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+}
+
+model Enrollment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  courseId  String
+  user      User     @relation(fields: [userId], references: [id])
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress  Int      @default(0)
+  status    String   @default("Active")
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  
+  // Payment tracking
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  razorpaySignature String?
+}
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  phone     String   @unique
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}

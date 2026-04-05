@@ -1,0 +1,31 @@
+C:\Users\jaski\OneDrive\Desktop\MOOC-DBMS-main\server\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:320
+        throw new PrismaClientInitializationError(
+              ^
+
+PrismaClientInitializationError: `PrismaClient` needs to be constructed with a non-empty, valid `PrismaClientOptions`:
+
+```
+new PrismaClient({
+  ...
+})
+```
+
+or
+
+```
+constructor() {
+  super({ ... });
+}
+```
+          
+    at new t (C:\Users\jaski\OneDrive\Desktop\MOOC-DBMS-main\server\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:320:15)
+    at <anonymous> (C:\Users\jaski\OneDrive\Desktop\MOOC-DBMS-main\server\src\index.ts:10:16)
+    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  clientVersion: '7.6.0',
+  errorCode: undefined,
+  retryable: undefined
+}
+
+Node.js v25.8.1
